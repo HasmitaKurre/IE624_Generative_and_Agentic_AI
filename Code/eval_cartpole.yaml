@@ -1,0 +1,7 @@
+env_name: CartPole-v1                 # or MountainCarContinuous-v0
+model_base_path: /home/cccp/23d0385/vlmrm/runs/cartpole/CartPole_CLIP_2026-11-02_16-55-33_af5c999f/checkpoints
+model_checkpoints:                    # alpha -> checkpoint file
+  0.5: final_model.zip
+n_rollouts: 100
+episode_length: 200
+seed: 42

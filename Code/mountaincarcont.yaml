@@ -1,0 +1,31 @@
+env_name: MountainCarContinuous-v0
+base_path: /home/cccp/23d0385/vlmrm/runs/mountaincar_cont
+seed: 42
+description: MountainCarContinuous with CLIP reward
+tags: [training, mountaincar, CLIP]
+reward:
+  name: clip
+  pretrained_model: ViT-bigG-14/laion2b_s39b_b160k
+  batch_size: 800
+  alpha: 0.5
+  target_prompts: ["a car at the peak of the mountain, next to the yellow flag"]
+  baseline_prompts: ["a car in the mountain"]
+  cache_dir: "/home/cccp/23d0385/vlmrm/clip_cache"
+rl:
+  policy_name: MlpPolicy
+  n_steps:  3000000                 # paper: 3 million steps
+  n_envs_per_worker: 4              # n_envs=4, 4*200 = 800, batch_size divisible by reward.batch_size
+  episode_length: 800               # paper: fixed 200 steps
+  learning_starts: 75000            # paper: start training after 75,000 steps
+  train_freq: 800                   # paper: every 200 steps...
+  batch_size: 256                   # not stated; SB3 DQN default (see note 4)
+  gradient_steps: 800               # ...200 DQN updates
+  learning_rate: 1e-4               # paper: 2.3e-3
+  tau: 0.01
+  gamma: 0.9999                     # SAC discount factor
+  ent_coef: 0.1                     # paper
+  policy_kwargs:
+    net_arch: [64, 64]
+logging:
+  checkpoint_freq: 64000            # paper: checkpoint every 64,000 steps
+  video_freq: 64000                 # not stated in the paper

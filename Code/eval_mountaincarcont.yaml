@@ -1,0 +1,7 @@
+env_name: MountainCarContinuous-v0                 # or MountainCarContinuous-v0
+model_base_path: /home/cccp/23d0385/vlmrm/runs/mountaincar_cont/MountainCarContinuous_CLIP_2026-11-04_13-55-43_ba0f0e6b/checkpoints
+model_checkpoints:                    # alpha -> checkpoint file
+  0.5: final_model.zip 
+n_rollouts: 100
+episode_length: 200
+seed: 42

@@ -1,0 +1,45 @@
+env_name: Humanoid-v4 # RL environment name
+base_path: /home/cccp/23d0385/vlmrm/runs/humanoid_kneeling_abalation
+ #/data/runs/training # Base path to save logs and checkpoints  #/path/to/runs/humanoid_kneeling
+seed: 42 # Seed for reproducibility
+description: Humanoid training using CLIP reward  # Humanoid kneeling with CLIP reward
+tags: # Wandb tags
+  - training
+  - humanoid
+  - CLIP
+  - kneeling
+reward:
+  name: clip
+  pretrained_model: ViT-L-14/laion2b_s32b_b82k # CLIP model name     ViT-g-14/laion2b_s34b_b88k
+  # CLIP batch size per synchronous inference step.
+  # Batch size must be divisible by n_workers (GPU count)
+  batch_size: 800 # reward.batch_size is divisible by n_workers
+  alpha: 0.5 # Alpha value of Baseline CLIP (CO-RELATE)
+  target_prompts: # Description of the goal state  # len(target_prompts) == len(baseline_prompts)
+    - a humanoid robot kneeling
+  baseline_prompts: # Description of the environment
+    - a humanoid robot
+  # Path to pre-saved model weights. When executing multiple runs
+  cache_dir: "/home/cccp/23d0385/vlmrm/clip_cache"
+  camera_config:
+    trackbodyid: 1
+    distance: 3.5
+    lookat: [0.0, 0.0, 1.0]
+    elevation: -10.0
+    azimuth: 180.0
+rl:
+  policy_name: MlpPolicy
+  n_steps: 10000000  # Total number of simulation steps to be collected.
+  n_envs_per_worker: 8 # Number of environments per worker (GPU)
+  episode_length: 100 # Desired episode length   # n_envs × episode_length is divisible by reward.batch_size
+  learning_starts: 50000 # Number of env steps to collect before training
+  train_freq: 100 # Number of collected env steps between training iterations  # train_freq is divisible by episode_length # train_freq <= n_steps
+  batch_size: 256 # SAC buffer sample size per gradient step
+  gradient_steps: 100 # Number of samples to collect from the buffer per training step
+  tau: 0.005 # SAC target network update rate
+  gamma: 0.95 # SAC discount factor
+  learning_rate: 6e-4 # SAC optimizer learning rate
+logging:
+  checkpoint_freq: 128000 # Number of env steps between checkpoints  # checkpoint_freq is divisible by train_freq and by n_envs
+  video_freq: 128000 # Number of env steps between videos  #video_freq is divisible by n_envs
+  #tensorboard_freq: 800 # Number of env steps between tensorboard logs
